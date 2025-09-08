@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Benzodiazepine Tapering Calculator</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header>
+        <h1>Benzodiazepine Tapering Calculator</h1>
+        <p>A comprehensive tool to help create personalized tapering schedules</p>
+    </header>
+
+    <nav>
+        <button id="calculator-tab" class="active">Calculator</button>
+        <button id="education-tab">Education</button>
+        <button id="resources-tab">Resources</button>
+        <button id="chatbot-tab">Virtual Support</button>
+    </nav>
+
+    <main>
+        <section id="calculator-section" class="active">
+            <div class="calculator-container">
+                <div class="input-section">
+                    <h2>Current Medication</h2>
+                    <form id="tapering-form">
+                        <div class="form-group">
+                            <label for="medication">Benzodiazepine:</label>
+                            <select id="medication" name="medication" required>
+                                <option value="">Select medication...</option>
+                                <optgroup label="Long-acting (Recommended for tapering)">
+                                    <option value="diazepam">Diazepam (Valium) - Long-acting</option>
+                                    <option value="chlordiazepoxide">Chlordiazepoxide (Librium) - Long-acting</option>
+                                    <option value="flurazepam">Flurazepam (Dalmane) - Long-acting</option>
+                                </optgroup>
+                                <optgroup label="Short-acting (Consider switching to diazepam)">
+                                    <option value="alprazolam">Alprazolam (Xanax) - Short-acting</option>
+                                    <option value="lorazepam">Lorazepam (Ativan) - Short-acting</option>
+                                    <option value="clonazepam">Clonazepam (Klonopin) - Short-acting</option>
+                                    <option value="triazolam">Triazolam (Halcion) - Very short-acting</option>
+                                </optgroup>
+                                <optgroup label="Intermediate-acting">
+                                    <option value="temazepam">Temazepam (Restoril)</option>
+                                    <option value="oxazepam">Oxazepam (Serax)</option>
+                                </optgroup>
+                                <option value="other">Other (specify below)</option>
+                            </select>
+                            <div id="ashton-recommendation" class="ashton-note" style="display: none;">
+                                <p>⚠️ <strong>Ashton Manual Recommendation:</strong> For short-acting benzodiazepines, consider switching to diazepam (Valium) before tapering. Diazepam has a smoother withdrawal profile and more gradual elimination from the body.</p>
+                            </div>
+                        </div>
+
+                        <div class="form-group" id="other-med-group" style="display: none;">
+                            <label for="other-med">Specify medication:</label>
+                            <input type="text" id="other-med" name="other-med" placeholder="Enter medication name">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="current-dose">Current Daily Dose (mg):</label>
+                            <input type="number" id="current-dose" name="current-dose" step="0.25" min="0.25" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="target-dose">Target Daily Dose (mg):</label>
+                            <input type="number" id="target-dose" name="target-dose" step="0.25" min="0" value="0" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="tapering-method">Tapering Method:</label>
+                            <select id="tapering-method" name="tapering-method" required>
+                                <option value="percentage">Percentage-based reduction</option>
+                                <option value="fixed">Fixed amount reduction</option>
+                                <option value="symptom-based">Symptom-guided reduction</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="reduction-rate">Reduction Rate:</label>
+                            <select id="reduction-rate" name="reduction-rate" required>
+                                <option value="conservative">Conservative (5% every 2 weeks)</option>
+                                <option value="moderate">Moderate (10% every 1-2 weeks)</option>
+                                <option value="aggressive">Aggressive (10% weekly)</option>
+                                <option value="custom">Custom</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" id="custom-reduction-group" style="display: none;">
+                            <label for="custom-percentage">Custom Reduction (%):</label>
+                            <input type="number" id="custom-percentage" name="custom-percentage" step="1" min="1" max="50">
+                            <label for="custom-interval">Every (days):</label>
+                            <input type="number" id="custom-interval" name="custom-interval" step="1" min="1" max="90">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="start-date">Start Date:</label>
+                            <input type="date" id="start-date" name="start-date" required>
+                        </div>
+
+                        <button type="submit" class="calculate-btn">Calculate Tapering Schedule</button>
+                    </form>
+                </div>
+
+                <div class="results-section">
+                    <h2>Tapering Schedule</h2>
+                    <div id="results-container" style="display: none;">
+                        <div class="summary">
+                            <h3>Summary</h3>
+                            <div id="schedule-summary"></div>
+                        </div>
+
+                        <div class="chart-container">
+                            <canvas id="tapering-chart"></canvas>
+                        </div>
+
+                        <div class="schedule-table">
+                            <h3>Detailed Schedule</h3>
+                            <table id="dose-table">
+                                <thead>
+                                    <tr>
+                                        <th>Week</th>
+                                        <th>Date</th>
+                                        <th>Dose (mg)</th>
+                                        <th>Reduction</th>
+                                        <th>Notes</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dose-table-body"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="export-section">
+                            <button id="export-pdf">Export as PDF</button>
+                            <button id="export-csv">Export as CSV</button>
+                            <button id="print-schedule">Print Schedule</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="education-section">
+            <div class="education-container">
+                <h2>Understanding Benzodiazepine Withdrawal</h2>
+
+                <div class="education-content">
+                    <article class="featured-article">
+                        <h3>The Ashton Manual Principles</h3>
+                        <p><em>Professor Heather Ashton's evidence-based approach to benzodiazepine withdrawal</em></p>
+
+                        <h4>Core Principles</h4>
+                        <ul>
+                            <li><strong>Individualized Tapering:</strong> Every person's withdrawal is unique and should be tailored to their situation</li>
+                            <li><strong>Gradual Reduction:</strong> Never stop benzodiazepines abruptly - reduce by 5-10% every 1-2 weeks</li>
+                            <li><strong>Diazepam Substitution:</strong> Switch short-acting benzodiazepines to diazepam before tapering</li>
+                            <li><strong>Symptom Monitoring:</strong> Track withdrawal symptoms daily and adjust taper rate accordingly</li>
+                            <li><strong>Patience and Persistence:</strong> Withdrawal can take months or years - don't rush the process</li>
+                        </ul>
+
+                        <h4>Half-Life Considerations</h4>
+                        <p>Professor Ashton emphasizes the importance of half-life in withdrawal difficulty:</p>
+                        <ul>
+                            <li><strong>Long-acting (diazepam, chlordiazepoxide):</strong> Smoother withdrawal, preferred for tapering</li>
+                            <li><strong>Short-acting (alprazolam, lorazepam):</strong> More difficult withdrawal, often require diazepam substitution</li>
+                            <li><strong>Ultra-short (triazolam):</strong> Can often be stopped abruptly due to rapid elimination</li>
+                        </ul>
+
+                        <h4>Common Withdrawal Symptoms</h4>
+                        <p>Acute symptoms (days-weeks):</p>
+                        <ul>
+                            <li>Anxiety and panic attacks</li>
+                            <li>Insomnia and sleep disturbances</li>
+                            <li>Tremors and muscle tension</li>
+                            <li>Sweating and heart palpitations</li>
+                        </ul>
+
+                        <p>Protracted symptoms (months-years):</p>
+                        <ul>
+                            <li>Chronic anxiety</li>
+                            <li>Depression</li>
+                            <li>Cognitive difficulties</li>
+                            <li>Sleep disturbances</li>
+                        </ul>
+
+                        <div class="ashton-quote">
+                            <blockquote>
+                                "The benzodiazepines are potentially addictive drugs and should not be prescribed for longer than 2-4 weeks. If they are prescribed for longer periods, withdrawal symptoms may occur on dose reduction or cessation."
+                                <cite>— Professor Heather Ashton</cite>
+                            </blockquote>
+                        </div>
+
+                        <p><strong>For the complete Ashton Manual with detailed withdrawal schedules:</strong></p>
+                        <a href="https://www.benzo.org.uk/manual/" target="_blank" class="external-link">📖 Read the Full Ashton Manual Online</a>
+                    </article>
+
+                    <article class="withdrawal-guide">
+                        <h3>Detailed Tapering Schedules</h3>
+                        <p><em>Based on Professor Ashton's research and clinical protocols</em></p>
+
+                        <h4>General Principles for All Schedules:</h4>
+                        <ul>
+                            <li><strong>Start Low, Go Slow:</strong> Never reduce by more than 10% per week</li>
+                            <li><strong>Hold if Needed:</strong> If symptoms become severe, hold dose until they improve</li>
+                            <li><strong>Individual Adjustment:</strong> These are guidelines - adjust based on your symptoms</li>
+                            <li><strong>Regular Monitoring:</strong> Track symptoms daily with a withdrawal diary</li>
+                        </ul>
+
+                        <h4>Recommended Tapering Rates by Duration of Use:</h4>
+                        <div class="tapering-table">
+                            <div class="tapering-row">
+                                <div class="duration"><strong>Duration of Use</strong></div>
+                                <div class="reduction"><strong>Reduction Rate</strong></div>
+                                <div class="interval"><strong>Interval</strong></div>
+                                <div class="notes"><strong>Notes</strong></div>
+                            </div>
+                            <div class="tapering-row">
+                                <div class="duration">Less than 3 months</div>
+                                <div class="reduction">10-25%</div>
+                                <div class="interval">1-2 weeks</div>
+                                <div class="notes">Can often taper faster</div>
+                            </div>
+                            <div class="tapering-row">
+                                <div class="duration">3-6 months</div>
+                                <div class="reduction">5-10%</div>
+                                <div class="interval">1-2 weeks</div>
+                                <div class="notes">Standard rate</div>
+                            </div>
+                            <div class="tapering-row">
+                                <div class="duration">6-12 months</div>
+                                <div class="reduction">5%</div>
+                                <div class="interval">2 weeks</div>
+                                <div class="notes">Slower for safety</div>
+                            </div>
+                            <div class="tapering-row">
+                                <div class="duration">1-2 years</div>
+                                <div class="reduction">2-5%</div>
+                                <div class="interval">2-4 weeks</div>
+                                <div class="notes">Very gradual</div>
+                            </div>
+                            <div class="tapering-row">
+                                <div class="duration">Over 2 years</div>
+                                <div class="reduction">1-2%</div>
+                                <div class="interval">2-4 weeks</div>
+                                <div class="notes">Extremely gradual</div>
+                            </div>
+                        </div>
+
+                        <h4>Sample Diazepam Tapering Schedule</h4>
+                        <p><em>Starting from 20mg diazepam daily</em></p>
+                        <div class="schedule-table">
+                            <div class="schedule-header">
+                                <span>Week</span>
+                                <span>Morning Dose</span>
+                                <span>Evening Dose</span>
+                                <span>Total Daily</span>
+                                <span>Reduction</span>
+                            </div>
+                            <div class="schedule-row">
+                                <span>1-2</span>
+                                <span>10mg</span>
+                                <span>10mg</span>
+                                <span>20mg</span>
+                                <span>Baseline</span>
+                            </div>
+                            <div class="schedule-row">
+                                <span>3-4</span>
+                                <span>9mg</span>
+                                <span>9mg</span>
+                                <span>18mg</span>
+                                <span>-10%</span>
+                            </div>
+                            <div class="schedule-row">
+                                <span>5-6</span>
+                                <span>8mg</span>
+                                <span>8mg</span>
+                                <span>16mg</span>
+                                <span>-11%</span>
+                            </div>
+                            <div class="schedule-row">
+                                <span>7-8</span>
+                                <span>7mg</span>
+                                <span>7mg</span>
+                                <span>14mg</span>
+                                <span>-12.5%</span>
+                            </div>
+                            <div class="schedule-row">
+                                <span>9-12</span>
+                                <span>6mg</span>
+                                <span>6mg</span>
+                                <span>12mg</span>
+                                <span>-14%</span>
+                            </div>
+                            <div class="schedule-row">
+                                <span>13-16</span>
+                                <span>5mg</span>
+                                <span>5mg</span>
+                                <span>10mg</span>
+                                <span>-17%</span>
+                            </div>
+                        </div>
+
+                        <div class="withdrawal-tips">
+                            <h4>Withdrawal Management Tips</h4>
+                            <ul>
+                                <li><strong>Stay Hydrated:</strong> Drink plenty of water to help flush out metabolites</li>
+                                <li><strong>Exercise Gently:</strong> Light exercise can help with anxiety and sleep</li>
+                                <li><strong>Healthy Diet:</strong> Eat regular, nutritious meals</li>
+                                <li><strong>Sleep Hygiene:</strong> Maintain consistent sleep schedule</li>
+                                <li><strong>Support System:</strong> Tell friends/family about your withdrawal</li>
+                                <li><strong>Professional Help:</strong> Work with a knowledgeable physician</li>
+                            </ul>
+                        </div>
+
+                        <div class="warning-box">
+                            <strong>⚠️ Important:</strong> These schedules are general guidelines based on Professor Ashton's research. Individual circumstances vary greatly. Always consult with a healthcare professional experienced in benzodiazepine withdrawal before making changes to your medication regimen.
+                        </div>
+                    </article>
+                    <article>
+                        <h3>What are Benzodiazepines?</h3>
+                        <p>Benzodiazepines are a class of medications primarily used to treat anxiety, insomnia, and seizures. Common examples include Valium (diazepam), Ativan (lorazepam), Xanax (alprazolam), and Klonopin (clonazepam).</p>
+
+                        <h4>How Benzodiazepines Work in the Brain</h4>
+                        <div class="video-container">
+                            <video id="mechanism-video" controls poster="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAwIiBoZWlnaHQ9IjQ1MCIgdmlld0JveD0iMCAwIDgwMCA0NTAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI4MDAiIGhlaWdodD0iNDUwIiBmaWxsPSIjRjNGNEY2Ii8+Cjx0ZXh0IHg9IjQwMCIgeT0iMjI1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOUI5QkE0IiBmb250LXNpemU9IjE4IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiPkJlbnpvZGlhemVwaW5lIE1lY2hhbmlzbSBvZiBBY3Rpb248L3RleHQ+Cjx0ZXh0IHg9IjQwMCIgeT0iMjUwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjNkI3MjgwIiBmb250LXNpemU9IjE0IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiPkxvYWRpbmcgRWR1Y2F0aW9uYWwgVmlkZW8uLi48L3RleHQ+Cjwvc3ZnPgo=">
+                                Your browser does not support the video tag.
+                            </video>
+                            <div class="video-info">
+                                <h5>🎥 Benzodiazepine Mechanism of Action</h5>
+                                <p>Watch this AI-generated educational video explaining how benzodiazepines interact with GABA receptors in the brain to reduce anxiety and promote relaxation.</p>
+                                <div class="video-controls">
+                                    <button id="generate-video-btn" class="generate-video-btn">🎬 Generate Educational Video</button>
+                                    <button id="reload-video-btn" class="reload-video-btn">🔄 Reload Video</button>
+                                    <button id="demo-video-btn" class="demo-video-btn">🎥 Watch Demo Video</button>
+                                </div>
+                                <div class="video-note">
+                                    <small><em>Note: Video generation may take 1-2 minutes. The video will be saved for future visits.</em></small>
+                                </div>
+                                <div class="api-status">
+                                    <small id="api-status-text" style="color: #6c757d;">Ready to generate video</small>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article>
+                        <h3>Why Taper Gradually?</h3>
+                        <p>Abrupt discontinuation of benzodiazepines can lead to severe withdrawal symptoms including seizures, severe anxiety, insomnia, and in rare cases, death. Gradual tapering allows your brain and body to adjust to lower doses.</p>
+                    </article>
+
+                    <article>
+                        <h3>Common Withdrawal Symptoms</h3>
+                        <ul>
+                            <li>Anxiety and panic attacks</li>
+                            <li>Insomnia</li>
+                            <li>Tremors and shaking</li>
+                            <li>Sweating and heart palpitations</li>
+                            <li>Muscle tension and pain</li>
+                            <li>Cognitive difficulties</li>
+                            <li>Depression</li>
+                            <li>Seizures (in severe cases)</li>
+                        </ul>
+                    </article>
+
+                    <article>
+                        <h3>Tapering Guidelines</h3>
+                        <ul>
+                            <li><strong>Ashton Manual Protocol:</strong> Reduce by 5-10% every 1-2 weeks (most evidence-based approach)</li>
+                            <li>Never reduce by more than 25% in a single week</li>
+                            <li>Consider diazepam substitution for short-acting benzodiazepines (Xanax, Ativan, Klonopin)</li>
+                            <li>Monitor withdrawal symptoms and adjust taper rate as needed</li>
+                            <li>Complete benzodiazepine withdrawal before tapering antidepressants</li>
+                            <li>Work closely with a healthcare provider experienced in benzodiazepine withdrawal</li>
+                        </ul>
+                    </article>
+
+                    <article>
+                        <h3>Support Resources</h3>
+                        <ul>
+                            <li>Consult your prescribing physician</li>
+                            <li>Consider therapy or counseling</li>
+                            <li>Join support groups</li>
+                            <li>Use symptom tracking tools</li>
+                            <li>Practice stress-reduction techniques</li>
+                        </ul>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section id="resources-section">
+            <div class="resources-container">
+                <h2>Additional Resources</h2>
+
+                <div class="resource-grid">
+                    <div class="resource-card">
+                        <h3>The Ashton Manual</h3>
+                        <p><strong>The definitive guide to benzodiazepine tapering by Professor Heather Ashton</strong></p>
+                        <div class="manual-preview">
+                            <p><strong>Key Principles:</strong></p>
+                            <ul>
+                                <li>Reduce dose by 5-10% every 1-2 weeks</li>
+                                <li>Switch short-acting benzos to diazepam first</li>
+                                <li>Never stop abruptly - gradual taper essential</li>
+                                <li>Monitor symptoms and adjust as needed</li>
+                                <li>Complete benzo withdrawal before tapering antidepressants</li>
+                            </ul>
+                            <p><strong>Access the Full Manual:</strong></p>
+                            <a href="https://www.benzo.org.uk/manual/" target="_blank" class="manual-link">📖 Complete Ashton Manual (External Link)</a>
+                            <a href="https://www.benzo.org.uk/manual/bzsched.htm" target="_blank" class="manual-link">📋 Withdrawal Schedules (External Link)</a>
+                        </div>
+                        <p class="resource-note">⚠️ <em>This is the most comprehensive and evidence-based resource available for benzodiazepine withdrawal.</em></p>
+                    </div>
+
+                    <div class="resource-card">
+                        <h3>Medical Organizations</h3>
+                        <ul>
+                            <li><a href="https://www.asam.org/" target="_blank">American Society of Addiction Medicine</a></li>
+                            <li><a href="https://www.psychiatry.org/" target="_blank">American Psychiatric Association</a></li>
+                            <li><a href="https://www.nami.org/" target="_blank">National Alliance on Mental Illness</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="resource-card">
+                        <h3>Support Communities</h3>
+                        <ul>
+                            <li><a href="https://www.benzodiazepine.org.uk/" target="_blank">Benzodiazepine Information Coalition</a></li>
+                            <li><a href="https://www.benzo.org.uk/" target="_blank">Benzo Buddies</a></li>
+                            <li><a href="https://www.reddit.com/r/benzodiazepines/" target="_blank">Reddit r/benzodiazepines</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="resource-card">
+                        <h3>Educational Materials</h3>
+                        <ul>
+                            <li><a href="https://www.ncbi.nlm.nih.gov/books/NBK470159/" target="_blank">Benzodiazepine Pharmacology</a></li>
+                            <li><a href="https://www.fda.gov/drugs/drug-safety-and-availability/fda-requiring-boxed-warning-about-serious-risks-and-death-when-combining-benzodiazepines-opioids" target="_blank">FDA Benzodiazepine Warnings</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="chatbot-section">
+            <div class="chatbot-container">
+                <div class="chatbot-header">
+                    <h2>💬 Virtual Support Assistant</h2>
+                    <p>Your knowledgeable AI companion for benzodiazepine tapering, informed by Ashton Manual protocols</p>
+                    <div class="disclaimer-banner">
+                        <strong>ℹ️ IMPORTANT:</strong> This AI assistant provides educational information and support based on established medical knowledge. It assumes you are working with healthcare professionals and is not a substitute for personalized medical advice. For medical concerns, consult your healthcare provider.
+                    </div>
+                </div>
+
+                <div class="chatbot-main">
+                    <div class="chat-window">
+                        <div id="chat-messages" class="chat-messages">
+                            <div class="message bot-message" id="initial-greeting">
+                                <div class="message-avatar">🤖</div>
+                                <div class="message-content">
+                                    <div class="message-text" id="greeting-text">Hello! I'm your Virtual Support Friend, here to be your companion on this benzodiazepine tapering journey. I'm knowledgeable about the Ashton Manual and withdrawal processes, and I'll remember our conversations to provide more personalized support.</div>
+                                    <div class="message-text">I can help with:</div>
+                                    <ul>
+                                        <li>Understanding and explaining your taper schedule</li>
+                                        <li>Information about withdrawal symptoms and what to expect</li>
+                                        <li>Ashton Manual principles and tapering strategies</li>
+                                        <li>Help with the calculator and planning your approach</li>
+                                        <li>Wellness tips and coping strategies</li>
+                                        <li>Just being here to listen and offer encouragement</li>
+                                    </ul>
+                                    <div class="message-text">What's on your mind today? I'm here to support you through this process! 💙</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="chat-input-area">
+                            <div class="quick-actions">
+                                <button class="quick-btn" data-action="explain-schedule">📋 Explain My Schedule</button>
+                                <button class="quick-btn" data-action="symptom-help">🤒 Symptom Support</button>
+                                <button class="quick-btn" data-action="form-help">📝 Calculator Help</button>
+                                <button class="quick-btn" data-action="general-tips">💡 Wellness Tips</button>
+                                <button class="quick-btn" data-action="share-feelings">💭 Share How I'm Feeling</button>
+                                <button class="quick-btn" data-action="clear-memory" style="background: #dc3545;">🗑️ Start Fresh</button>
+                            </div>
+
+                            <div class="chat-input-container">
+                                <textarea
+                                    id="chat-input"
+                                    placeholder="Describe how you're feeling, ask questions about tapering, or tell me about your progress..."
+                                    rows="2"
+                                ></textarea>
+                                <button id="send-button" class="send-button">Send</button>
+                            </div>
+
+                            <div class="chat-status">
+                                <span id="typing-indicator" style="display: none;">AI is thinking...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chatbot-sidebar">
+                        <div class="sidebar-section">
+                            <h3>📊 Your Current Plan</h3>
+                            <div id="sidebar-schedule">
+                                <p class="no-data">No taper schedule calculated yet. Use the calculator first!</p>
+                            </div>
+                        </div>
+
+                        <div class="sidebar-section">
+                            <h3>🔍 Quick Resources</h3>
+                            <ul class="sidebar-links">
+                                <li><a href="#education-section" onclick="switchToTab('education')">📚 Ashton Manual Principles</a></li>
+                                <li><a href="#resources-section" onclick="switchToTab('resources')">🔗 Support Organizations</a></li>
+                                <li><a href="https://www.benzo.org.uk/manual/" target="_blank">📖 Full Ashton Manual</a></li>
+                            </ul>
+                        </div>
+
+                        <div class="sidebar-section">
+                            <h3>⚕️ Emergency Resources</h3>
+                            <div class="emergency-contacts">
+                                <p><strong>If you're experiencing severe symptoms:</strong></p>
+                                <ul>
+                                    <li>🚨 Call emergency services (911)</li>
+                                    <li>📞 Crisis hotline: 988</li>
+                                    <li>🏥 Contact your healthcare provider</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="disclaimer">
+            <h3>Medical Disclaimer</h3>
+            <p><strong>This tool is for educational purposes only and is not a substitute for professional medical advice.</strong></p>
+            <p>Benzodiazepine withdrawal can be dangerous and should only be attempted under the supervision of a qualified healthcare provider. Individual circumstances vary, and this calculator provides general estimates only.</p>
+            <p>Always consult with your doctor or psychiatrist before making changes to your medication regimen. They can provide personalized guidance based on your medical history and current condition.</p>
+        </div>
+        <p>&copy; 2024 Benzodiazepine Tapering Calculator. For educational use only.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

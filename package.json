@@ -1,0 +1,34 @@
+{
+  "name": "benzodiazepine-tapering-calculator",
+  "version": "1.0.0",
+  "description": "A comprehensive web application for calculating benzodiazepine tapering schedules",
+  "main": "index.html",
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "dev": "python3 -m http.server 8000",
+    "build": "echo 'No build step required for vanilla HTML/CSS/JS'"
+  },
+  "keywords": [
+    "benzodiazepine",
+    "tapering",
+    "calculator",
+    "withdrawal",
+    "medical",
+    "healthcare"
+  ],
+  "author": "Benzodiazepine Tapering Calculator",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "."
+  },
+  "dependencies": {},
+  "devDependencies": {},
+  "browserslist": [
+    "last 2 versions",
+    "not ie <= 11"
+  ],
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}
